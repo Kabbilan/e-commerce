@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNow — Modern E-Commerce</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showPage('page-shop')">⚡ ShopNow</a>
+  <div class="nav-links" id="nav-links"></div>
+</nav>
+
+<!-- SHOP PAGE -->
+<div id="page-shop" class="page active">
+  <div class="page-header">
+    <h2>Product Catalog</h2>
+  </div>
+  <div class="filter-bar">
+    <input id="search-input" type="text" placeholder="Search products..." oninput="loadProducts()" style="flex:1;min-width:160px">
+    <select id="category-filter" onchange="loadProducts()">
+      <option value="">All Categories</option>
+      <option>Electronics</option><option>Clothing</option><option>Food</option>
+      <option>Books</option><option>Sports</option><option>Home</option>
+      <option>Beauty</option><option>Toys</option>
+    </select>
+  </div>
+  <div class="product-grid" id="product-grid">
+    <div class="empty-state" style="grid-column:1/-1"><div class="icon">⏳</div><p>Loading products...</p></div>
+  </div>
+</div>
+
+<!-- AUTH PAGE -->
+<div id="page-auth" class="page">
+  <div class="auth-container">
+    <h2 id="auth-title">Welcome back</h2>
+    <p class="auth-subtitle" id="auth-subtitle">Sign in to your account</p>
+    <div class="card">
+      <div id="auth-name" style="display:none">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input id="auth-name-input" type="text" placeholder="John Doe">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="auth-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="auth-password" type="password" placeholder="••••••••">
+      </div>
+      <div id="auth-role" style="display:none">
+        <div class="form-group">
+          <label>Account Type</label>
+          <select id="auth-role-input">
+            <option value="user">Customer</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="auth-btn" style="width:100%" onclick="submitAuth()">Sign In</button>
+    </div>
+    <div class="auth-toggle">
+      <span id="auth-toggle-text">Don't have an account? <span onclick="toggleAuth()">Register</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS PAGE -->
+<div id="page-orders" class="page">
+  <div class="page-header">
+    <h2>My Orders</h2>
+    <button class="btn btn-ghost" onclick="loadOrders()">↻ Refresh</button>
+  </div>
+  <div id="orders-list"></div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="page-admin" class="page">
+  <div class="page-header">
+    <h2>Admin Dashboard</h2>
+    <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value" id="stat-products">0</div><div class="stat-label">Products</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-orders">0</div><div class="stat-label">Orders</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-revenue">₹0</div><div class="stat-label">Revenue</div></div>
+    <div class="stat-card"><div class="stat-value" id="stat-pending">0</div><div class="stat-label">Pending</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <h3 style="margin-bottom:1rem;font-size:1rem">Products</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody id="admin-products-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;font-size:1rem">Orders</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+        <tbody id="admin-orders-table"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- CART OVERLAY -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+
+<!-- CART SIDEBAR -->
+<div id="cart-sidebar">
+  <div class="cart-header">
+    <h3>Shopping Cart</h3>
+    <button class="btn btn-ghost btn-sm" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>Total</span><span id="cart-total-amt">₹0.00</span></div>
+    <button class="btn btn-primary" style="width:100%" onclick="openCheckout()">Checkout →</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkout-modal">
+  <div class="modal">
+    <h3>Shipping Details</h3>
+    <div class="form-group"><label>Street Address</label><input id="addr-street" type="text" placeholder="123 Main St"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div class="form-group"><label>City</label><input id="addr-city" type="text" placeholder="Chennai"></div>
+      <div class="form-group"><label>State</label><input id="addr-state" type="text" placeholder="Tamil Nadu"></div>
+    </div>
+    <div class="form-group"><label>ZIP Code</label><input id="addr-zip" type="text" placeholder="641001"></div>
+    <div style="display:flex;gap:0.8rem;margin-top:0.5rem">
+      <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('checkout-modal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2" onclick="submitCheckout()">Place Order 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL (Admin) -->
+<div class="modal-overlay" id="product-modal">
+  <div class="modal">
+    <h3 id="product-modal-title">Add Product</h3>
+    <form id="product-form" onsubmit="return false">
+      <div class="form-group"><label>Name *</label><input id="p-name" type="text" placeholder="Product name"></div>
+      <div class="form-group"><label>Description *</label><textarea id="p-desc" placeholder="Product description"></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group"><label>Price (₹) *</label><input id="p-price" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="form-group"><label>Stock *</label><input id="p-stock" type="number" min="0" placeholder="0"></div>
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select id="p-category">
+          <option value="">Select...</option>
+          <option>Electronics</option><option>Clothing</option><option>Food</option>
+          <option>Books</option><option>Sports</option><option>Home</option>
+          <option>Beauty</option><option>Toys</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Image URL (optional)</label><input id="p-image" type="text" placeholder="https://..."></div>
+      <div style="display:flex;gap:0.8rem;margin-top:0.5rem">
+        <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('product-modal').classList.remove('open')">Cancel</button>
+        <button class="btn btn-primary" style="flex:2" onclick="submitProduct()">Save Product</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
